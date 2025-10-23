@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ClipboardList,
   MessageSquare,
@@ -7,10 +7,73 @@ import {
   Calendar,
   Briefcase,
   Users,
+  X,
 } from "lucide-react";
+import FeedbackModal from "../Components/Feedback";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [feedback, setFeedback] = useState("");
+
+  const handleOpen = (candidate) => setSelectedCandidate(candidate);
+  const handleClose = () => {
+    setSelectedCandidate(null);
+    setFeedback("");
+  };
+  const handleSubmit = () => {
+    alert(`Feedback submitted for ${selectedCandidate.name}: ${feedback}`);
+    handleClose();
+  };
+
+  // 4 arrays for 4 sections
+  const profilePending = [
+    { name: "Rajesh Kumar", position: "Senior Software Engineer" },
+    { name: "Priya Singh", position: "Product Manager" },
+  ];
+  const interviewPending = [
+    { name: "Amit Shah", position: "Backend Developer" },
+    { name: "Neha Gupta", position: "Frontend Developer" },
+  ];
+  const joiningPending = [
+    { name: "Sneha Gupta", position: "Backend Developer" },
+    { name: "Vikram Reddy", position: "Senior Software Engineer" },
+  ];
+  const offerPending = [
+    { name: "Vikram Reddy", position: "Senior Software Engineer" },
+    { name: "Anjali Mehta", position: "Product Manager" },
+  ];
+
+  const sections = [
+    {
+      title: "Profile Feedback Pending",
+      color: "yellow",
+      icon: ClipboardList,
+      candidates: profilePending,
+    },
+    {
+      title: "Interview Feedback Pending",
+      color: "purple",
+      icon: MessageSquare,
+      candidates: interviewPending,
+    },
+    {
+      title: "Joining Pending",
+      color: "blue",
+      icon: UserCheck,
+      candidates: joiningPending,
+    },
+    {
+      title: "Offer Pending",
+      color: "green",
+      icon: Gift,
+      candidates: offerPending,
+    },
+  ];
+  const navigate=useNavigate();
+
   return (
+    
     <div className="p-6 bg-gray-50 min-h-screen text-gray-800">
       {/* Active Positions */}
       <div className="mb-8">
@@ -22,7 +85,7 @@ const Dashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div className="p-5 bg-blue-50 rounded-2xl shadow-sm flex justify-between items-center hover:shadow-md transition">
+          <div className="p-5 bg-blue-50 rounded-2xl shadow-sm flex justify-between items-center hover:shadow-md transition" onClick={() => navigate("/positions/1")}>
             <div>
               <h4 className="font-semibold text-lg text-gray-800">
                 Senior Software Engineer
@@ -39,7 +102,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="p-5 bg-blue-50 rounded-2xl shadow-sm flex justify-between items-center hover:shadow-md transition">
+          <div className="p-5 bg-blue-50 rounded-2xl shadow-sm flex justify-between items-center hover:shadow-md transition" onClick={() => navigate("/positions/2")}>
             <div>
               <h4 className="font-semibold text-lg text-gray-800">
                 Product Manager
@@ -60,123 +123,52 @@ const Dashboard = () => {
 
       {/* Pending Sections */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        {/* Profile Feedback Pending */}
-        <div className="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md transition">
-          <div className="flex items-center gap-2 mb-3">
-            <ClipboardList className="w-5 h-5 text-yellow-600" />
-            <h3 className="font-semibold text-lg text-gray-800">
-              Profile Feedback Pending
-            </h3>
-            <span className="ml-auto bg-orange-100 text-orange-700 text-xs px-2 py-0.5 rounded-full">
-              2
-            </span>
-          </div>
+        {sections.map((section, i) => {
+          const Icon = section.icon;
+          return (
+            <div
+              key={i}
+              className="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md transition"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <Icon className={`w-5 h-5 text-${section.color}-600`} />
+                <h3 className="font-semibold text-xl text-gray-800">
+                  {section.title}
+                </h3>
+                <span
+                  className={`ml-auto bg-${section.color}-100 text-${section.color}-700 text-xs px-2 py-0.5 rounded-full`}
+                >
+                  {section.candidates.length}
+                </span>
+              </div>
 
-          <div className="space-y-2">
-            <div className="p-3 bg-yellow-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Rajesh Kumar</p>
-              <p className="text-xs text-gray-500">Senior Software Engineer</p>
-              <p className="text-xs text-orange-600 font-medium">
-                Waiting 3 days
-              </p>
+              <div className="space-y-2">
+                {section.candidates.map((c, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => handleOpen(c)}
+                    className={`p-3 bg-${section.color}-50 rounded-lg cursor-pointer hover:bg-${section.color}-100 transition`}
+                  >
+                    <p className="text-sm font-medium text-gray-800">
+                      {c.name}
+                    </p>
+                    <p className="text-xs text-gray-500">{c.position}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="p-3 bg-yellow-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Priya Singh</p>
-              <p className="text-xs text-gray-500">Product Manager</p>
-              <p className="text-xs text-orange-600 font-medium">
-                Waiting 5 days
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Interview Feedback Pending */}
-        <div className="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md transition">
-          <div className="flex items-center gap-2 mb-3">
-            <MessageSquare className="w-5 h-5 text-purple-600" />
-            <h3 className="font-semibold text-lg text-gray-800">
-              Interview Feedback Pending
-            </h3>
-            <span className="ml-auto bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full">
-              2
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="p-3 bg-purple-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Amit Shah</p>
-              <p className="text-xs text-gray-500">Backend Developer</p>
-              <p className="text-xs text-gray-500">R2 | 2024-07-16</p>
-            </div>
-            <div className="p-3 bg-purple-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Neha Gupta</p>
-              <p className="text-xs text-gray-500">Frontend Developer</p>
-              <p className="text-xs text-gray-500">R1 | 2024-07-15</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Joining Pending */}
-        <div className="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md transition">
-          <div className="flex items-center gap-2 mb-3">
-            <UserCheck className="w-5 h-5 text-blue-600" />
-            <h3 className="font-semibold text-lg text-gray-800">
-              Joining Pending
-            </h3>
-            <span className="ml-auto bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">
-              2
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Sneha Gupta</p>
-              <p className="text-xs text-gray-500">Backend Dev</p>
-              <p className="text-xs text-blue-600 font-medium">
-                Joining: Aug 15 (5 days)
-              </p>
-            </div>
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Vikram Reddy</p>
-              <p className="text-xs text-gray-500">Senior Software Engineer</p>
-              <p className="text-xs text-blue-600 font-medium">
-                Joining: Aug 20 (10 days)
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Offer Pending */}
-        <div className="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md transition">
-          <div className="flex items-center gap-2 mb-3">
-            <Gift className="w-5 h-5 text-green-600" />
-            <h3 className="font-semibold text-lg text-gray-800">
-              Offer Pending
-            </h3>
-            <span className="ml-auto bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">
-              2
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            <div className="p-3 bg-green-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Vikram Reddy</p>
-              <p className="text-xs text-gray-500">Senior Software Engineer</p>
-              <p className="text-xs text-green-600 font-medium">
-                Waiting 7 days
-              </p>
-            </div>
-            <div className="p-3 bg-green-50 rounded-lg">
-              <p className="text-sm font-medium text-gray-800">Anjali Mehta</p>
-              <p className="text-xs text-gray-500">Product Manager</p>
-              <p className="text-xs text-green-600 font-medium">
-                Waiting 2 days
-              </p>
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
+      {/* Feedback Modal */}
+      <FeedbackModal
+        candidate={selectedCandidate}
+        feedback={feedback}
+        setFeedback={setFeedback}
+        onClose={handleClose}
+        onSubmit={handleSubmit}
+      />
       {/* Interviews Scheduled This Week */}
       <div className="bg-white rounded-2xl shadow-sm p-5 mb-8">
         <div className="flex items-center gap-2 mb-4">

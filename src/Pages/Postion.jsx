@@ -1,9 +1,15 @@
-import React from "react";
-import { Search, Filter, MapPin } from "lucide-react";
+import React, { useState } from "react";
+import { Search, Filter, MapPin, ChevronDown, ChevronUp } from "lucide-react";
+import FilterBar from "../Components/Filter";
+import { useNavigate } from "react-router-dom";
 
 const Positions = () => {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const navigate=useNavigate();
+
   const positions = [
     {
+      id: 1,
       title: "Senior Software Engineer",
       spoc: "Priya Sharma",
       priority: "High",
@@ -16,6 +22,7 @@ const Positions = () => {
       priorityColor: "bg-red-100 text-red-600",
     },
     {
+      id: 2,
       title: "Product Manager",
       spoc: "Rahul Kumar",
       priority: "Medium",
@@ -32,8 +39,9 @@ const Positions = () => {
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       {/* Search and Buttons */}
-      <div className="flex flex-wrap items-center justify-between mt-6 mb-4 bg-white p-4 rounded-lg shadow-sm">
-        <div className="flex items-center gap-2 w-full md:w-1/3">
+      <div className="flex flex-wrap items-center justify-between mt-6 mb-4 bg-white p-4 rounded-lg shadow-sm relative">
+        {/* Search Input */}
+        <div className="flex items-center gap-2 w-full md:w-1/3 relative z-10">
           <Search className="w-5 h-5 text-gray-400" />
           <input
             type="text"
@@ -41,29 +49,47 @@ const Positions = () => {
             className="flex-1 border-none outline-none text-sm text-gray-700 placeholder-gray-400"
           />
         </div>
-        <div className="flex items-center gap-3 mt-3 md:mt-0">
-          <button className="flex items-center gap-2 border px-3 py-2 text-sm rounded-lg hover:bg-gray-100">
+
+        {/* Buttons */}
+        <div className="flex items-center gap-3 mt-3 md:mt-0 relative z-10">
+          <button
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center gap-2 border px-3 py-2 text-sm rounded-lg hover:bg-gray-100"
+          >
             <Filter className="w-4 h-4" />
             Filters
+            {dropdownOpen ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
           </button>
+
           <button className="bg-blue-600 text-white px-3 py-2 text-sm rounded-lg hover:bg-blue-700">
             + Create Position
           </button>
         </div>
+
+        {/* Dropdown */}
+        {dropdownOpen && (
+          <div className="relative w-full mt-2 top-full z-10">
+            <FilterBar />
+          </div>
+        )}
       </div>
 
       {/* Position List */}
       <div className="space-y-4">
-        {positions.map((pos, index) => (
+        {positions.map((pos) => (
           <div
-            key={index}
-            className="bg-white rounded-lg shadow-sm p-5 border border-gray-100 hover:shadow-md transition"
+            key={pos.id}
+            onClick={() => navigate(`/positions/${pos.id}`)} 
+            className="bg-white rounded-lg shadow-sm p-5 border border-gray-100 hover:shadow-md transition cursor-pointer"
           >
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              {/* Left Info */}
               <div>
                 <p className="text-xs text-gray-500 uppercase">
-                  Postion Details
+                  Position Details
                 </p>
                 <h3 className="text-base font-semibold text-gray-800 ">
                   {pos.title}
@@ -71,7 +97,6 @@ const Positions = () => {
                 <p className="text-sm text-gray-500">{pos.exp}</p>
               </div>
 
-              {/* Middle Details */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 flex-1">
                 <div>
                   <p className="text-xs text-gray-500 uppercase">SPOC</p>
@@ -105,9 +130,8 @@ const Positions = () => {
                 </div>
               </div>
 
-              {/* Right Tag */}
               <div className="flex flex-col items-center gap-2">
-                <p className="text-xs text-gray-500 uppercase">Day Since </p>
+                <p className="text-xs text-gray-500 uppercase">Status</p>
                 <p
                   className={`text-xs font-medium px-3 py-1 rounded-full ${pos.daysColor}`}
                 >
